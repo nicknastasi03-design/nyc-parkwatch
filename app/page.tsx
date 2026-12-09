@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import MotionShell from "@/components/MotionShell";
 import {
   ArrowUpRight,
   Calendar,
@@ -76,7 +77,8 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
+      <MotionShell />
       <header className="sticky top-0 z-30 border-b border-[#bfd0e6] bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <div className="flex items-baseline gap-2 min-w-0">
@@ -114,8 +116,13 @@ export default function Home() {
             <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1557a0]">
               NYC Curbside &amp; Filming Blueprint
             </div>
-            <h1 className="dk-display text-4xl font-semibold text-[#102541] sm:text-5xl">
-              Avoid filming tows &amp; street closures.
+            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[#102541] sm:text-5xl">
+              <span className="line-mask">
+                <span className="reveal-item">Avoid filming tows</span>
+              </span>
+              <span className="line-mask">
+                <span className="reveal-item">&amp; street closures.</span>
+              </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[#53657d]">
               Check NYC film-shoot parking holds, DOT street construction closures, and Alternate
@@ -142,6 +149,7 @@ export default function Home() {
               <button
                 type="submit"
                 disabled={loading}
+                data-magnetic="0.28"
                 className="shrink-0 bg-[#1557a0] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:opacity-90 disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Scan"}
