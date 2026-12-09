@@ -71,7 +71,8 @@ export default function Home() {
   }
 
   useEffect(() => {
-    checkBlock("725 Bergen St, Brooklyn, NY");
+    const addr = new URLSearchParams(window.location.search).get("address");
+    checkBlock(addr || "725 Bergen St, Brooklyn, NY");
   }, []);
 
   return (
