@@ -182,26 +182,43 @@ export default function Home() {
 
         {report && (
           <section aria-live="polite" aria-busy={loading} className="mt-10 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border border-[#bfd0e6] bg-white p-5">
-              <div>
-                <div className="font-mono text-[10px] uppercase tracking-widest text-[#53657d]">
-                  Checked Block
+            {(() => {
+              const hasClosures = report.closures.length > 0;
+              const hasFilming = report.filming.length > 0;
+              const badge = hasClosures
+                ? { text: "STREET CLOSURES ACTIVE", bg: "#fef2f2", fg: "#b91c1c", border: "#fecaca" }
+                : hasFilming
+                ? { text: "FILMING PERMITS NEARBY", bg: "#fffbeb", fg: "#b45309", border: "#fde68a" }
+                : { text: "LOOKS CLEAR ON THIS BLOCK", bg: "#ecfdf5", fg: "#047857", border: "#a7f3d0" };
+              return (
+                <div
+                  className="flex flex-wrap items-center justify-between gap-4 border p-5"
+                  style={{ borderColor: "#bfd0e6", background: "#ffffff" }}
+                >
+                  <div>
+                    <span
+                      className="inline-block border px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-widest"
+                      style={{ background: badge.bg, color: badge.fg, borderColor: badge.border }}
+                    >
+                      {badge.text}
+                    </span>
+                    <h2 className="dk-display mt-2 text-2xl font-semibold text-[#102541]">
+                      {report.location.label}
+                    </h2>
+                  </div>
+                  <div className="flex gap-6 font-mono text-xs">
+                    <div>
+                      <div className="text-[10px] uppercase text-[#53657d]">Filming Holds</div>
+                      <div className="text-xl font-bold tabular-nums">{report.filming.length}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] uppercase text-[#53657d]">DOT Closures</div>
+                      <div className="text-xl font-bold tabular-nums">{report.closures.length}</div>
+                    </div>
+                  </div>
                 </div>
-                <h2 className="dk-display mt-1 text-2xl font-semibold text-[#102541]">
-                  {report.location.label}
-                </h2>
-              </div>
-              <div className="flex gap-6 font-mono text-xs">
-                <div>
-                  <div className="text-[10px] uppercase text-[#53657d]">Filming Holds</div>
-                  <div className="text-xl font-bold tabular-nums">{report.filming.length}</div>
-                </div>
-                <div>
-                  <div className="text-[10px] uppercase text-[#53657d]">DOT Closures</div>
-                  <div className="text-xl font-bold tabular-nums">{report.closures.length}</div>
-                </div>
-              </div>
-            </div>
+              );
+            })()}
 
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="border border-[#bfd0e6] bg-white divide-y divide-[#bfd0e6]">
