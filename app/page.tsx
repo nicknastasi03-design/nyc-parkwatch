@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Calendar,
@@ -43,22 +43,30 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ParkReport | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   async function checkBlock(addr: string) {
     const clean = addr.trim();
     if (!clean) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setQuery(clean);
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/parkwatch?address=${encodeURIComponent(clean)}`);
+      const res = await fetch(`/api/parkwatch?address=${encodeURIComponent(clean)}`, {
+        signal: controller.signal,
+      });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Lookup failed");
       setReport(json as ParkReport);
     } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
       setError(e instanceof Error ? e.message : "Failed to load parking alerts");
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) setLoading(false);
     }
   }
 
@@ -173,7 +181,7 @@ export default function Home() {
         )}
 
         {report && (
-          <section className="mt-10 space-y-6">
+          <section aria-live="polite" aria-busy={loading} className="mt-10 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border border-[#bfd0e6] bg-white p-5">
               <div>
                 <div className="font-mono text-[10px] uppercase tracking-widest text-[#53657d]">

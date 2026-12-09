@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+export const maxDuration = 30;
+
 const FILMING_URL = "https://data.cityofnewyork.us/resource/tg4x-b46p.json";
 const DOT_CLOSURES_URL = "https://data.cityofnewyork.us/resource/i6b5-j7bu.json";
 
@@ -101,13 +103,16 @@ export async function GET(request: NextRequest) {
         }))
       : [];
 
-  return NextResponse.json({
-    location: { label, borough, zip, street },
-    filming,
-    closures,
-    feedsOk: {
-      filming: filmRes.status === "fulfilled",
-      closures: dotRes.status === "fulfilled",
+  return NextResponse.json(
+    {
+      location: { label, borough, zip, street },
+      filming,
+      closures,
+      feedsOk: {
+        filming: filmRes.status === "fulfilled",
+        closures: dotRes.status === "fulfilled",
+      },
     },
-  });
+    { headers: { "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600" } }
+  );
 }
