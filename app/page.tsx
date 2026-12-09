@@ -272,6 +272,19 @@ export default function Home() {
             </div>
           </section>
         )}
+
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[#bfd0e6] pt-6 text-xs text-[#53657d]">
+          <span>Built by Drevic — Need a custom web app or site?</span>
+          <a
+            href="https://drevic.com?ref=parkwatch"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-[#1557a0] hover:underline"
+          >
+            drevic.com
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </footer>
       </main>
     </div>
   );
