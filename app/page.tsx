@@ -73,7 +73,8 @@ export default function Home() {
 
   useEffect(() => {
     const addr = new URLSearchParams(window.location.search).get("address");
-    checkBlock(addr || "725 Bergen St, Brooklyn, NY");
+    const t = setTimeout(() => checkBlock(addr || "725 Bergen St, Brooklyn, NY"), 0);
+    return () => clearTimeout(t);
   }, []);
 
   return (
