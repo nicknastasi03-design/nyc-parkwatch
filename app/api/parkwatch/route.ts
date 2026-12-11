@@ -103,6 +103,8 @@ export async function GET(request: NextRequest) {
         }))
       : [];
 
+  const allOk = filmRes.status === "fulfilled" && dotRes.status === "fulfilled";
+
   return NextResponse.json(
     {
       location: { label, borough, zip, street },
@@ -113,6 +115,12 @@ export async function GET(request: NextRequest) {
         closures: dotRes.status === "fulfilled",
       },
     },
-    { headers: { "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600" } }
+    {
+      headers: {
+        "Cache-Control": allOk
+          ? "public, s-maxage=1800, stale-while-revalidate=3600"
+          : "no-store",
+      },
+    }
   );
 }

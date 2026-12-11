@@ -31,6 +31,7 @@ interface ParkReport {
     start: string;
     end: string;
   }[];
+  feedsOk?: { filming: boolean; closures: boolean };
 }
 
 const PRESETS = [
@@ -191,15 +192,32 @@ export default function Home() {
           </div>
         )}
 
+        {report && (report.feedsOk?.filming === false || report.feedsOk?.closures === false) && (
+          <div
+            role="status"
+            className="mt-6 border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+          >
+            Some city data didn&apos;t load (
+            {[report.feedsOk?.filming === false && "filming permits", report.feedsOk?.closures === false && "DOT closures"]
+              .filter(Boolean)
+              .join(", ")}
+            ). Try again in a minute.
+          </div>
+        )}
+
         {report && (
           <section aria-live="polite" aria-busy={loading} className="mt-10 space-y-6">
             {(() => {
-              const hasClosures = report.closures.length > 0;
-              const hasFilming = report.filming.length > 0;
+              const filmingDown = report.feedsOk?.filming === false;
+              const closuresDown = report.feedsOk?.closures === false;
+              const hasClosures = !closuresDown && report.closures.length > 0;
+              const hasFilming = !filmingDown && report.filming.length > 0;
               const badge = hasClosures
                 ? { text: "STREET CLOSURES ACTIVE", bg: "#fef2f2", fg: "#b91c1c", border: "#fecaca" }
                 : hasFilming
                 ? { text: "FILMING PERMITS NEARBY", bg: "#fffbeb", fg: "#b45309", border: "#fde68a" }
+                : filmingDown || closuresDown
+                ? { text: "SOME DATA UNAVAILABLE", bg: "#f1f5f9", fg: "#53657d", border: "#cbd5e1" }
                 : { text: "LOOKS CLEAR ON THIS BLOCK", bg: "#ecfdf5", fg: "#047857", border: "#a7f3d0" };
               return (
                 <div
@@ -220,11 +238,11 @@ export default function Home() {
                   <div className="flex gap-6 font-mono text-xs">
                     <div>
                       <div className="text-[10px] uppercase text-[#53657d]">Filming Holds</div>
-                      <div className="text-xl font-bold tabular-nums">{report.filming.length}</div>
+                      <div className="text-xl font-bold tabular-nums">{filmingDown ? "n/a" : report.filming.length}</div>
                     </div>
                     <div>
                       <div className="text-[10px] uppercase text-[#53657d]">DOT Closures</div>
-                      <div className="text-xl font-bold tabular-nums">{report.closures.length}</div>
+                      <div className="text-xl font-bold tabular-nums">{closuresDown ? "n/a" : report.closures.length}</div>
                     </div>
                   </div>
                 </div>
@@ -236,7 +254,9 @@ export default function Home() {
                 <div className="flex items-center gap-2 bg-[#d7e5f7]/60 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#102541]">
                   <Clapperboard className="h-3.5 w-3.5 text-[#1557a0]" /> Filming No-Parking Permits
                 </div>
-                {report.filming.length === 0 ? (
+                {report.feedsOk?.filming === false ? (
+                  <div className="p-5 text-xs text-[#53657d]">Filming permits unavailable right now.</div>
+                ) : report.filming.length === 0 ? (
                   <div className="p-5 text-xs text-[#53657d]">
                     No recent filming parking holds matched in {report.location.zip}.
                   </div>
@@ -260,7 +280,9 @@ export default function Home() {
                   <Construction className="h-3.5 w-3.5 text-[#1557a0]" /> DOT Closures on{" "}
                   {report.location.street}
                 </div>
-                {report.closures.length === 0 ? (
+                {report.feedsOk?.closures === false ? (
+                  <div className="p-5 text-xs text-[#53657d]">DOT closures unavailable right now.</div>
+                ) : report.closures.length === 0 ? (
                   <div className="p-5 text-xs text-[#53657d]">
                     No DOT street closures returned for {report.location.street}.
                   </div>
