@@ -3,6 +3,7 @@
 import { BASE } from "@/lib/base";
 import { useEffect, useRef, useState } from "react";
 import MotionShell from "@/components/MotionShell";
+import ToolDrawing from "@/components/ToolDrawing";
 import {
   ArrowUpRight,
   Calendar,
@@ -11,7 +12,6 @@ import {
   ExternalLink,
   Loader2,
   Search,
-  TrainFront,
 } from "lucide-react";
 
 interface ParkReport {
@@ -82,44 +82,13 @@ export default function Home() {
   return (
     <div className="min-h-screen overflow-x-hidden">
       <MotionShell />
-      <header className="sticky top-0 z-30 border-b border-[#bfd0e6] bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <div className="flex items-baseline gap-2 min-w-0">
-            <span className="dk-display text-lg sm:text-xl font-bold text-[#102541] whitespace-nowrap">ParkWatch</span>
-            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-widest text-[#1557a0]">
-              park.checkmyblock.me
-            </span>
-          </div>
-
-          <nav className="flex shrink-0 items-center gap-2.5 sm:gap-3 text-xs font-medium text-[#53657d]">
-            <a href="https://www.checkmyblock.me" className="hover:underline">
-              CheckMyBlock
-            </a>
-            <a href="https://rent.checkmyblock.me" className="hidden sm:inline hover:underline">
-              RentCheck
-            </a>
-            <a href="https://landlord.checkmyblock.me" className="hidden sm:inline hover:underline">
-              Landlords
-            </a>
-            <a
-              href="https://nycsubway.app"
-              className="inline-flex items-center gap-1 font-semibold text-[#102541] hover:underline"
-            >
-              <TrainFront className="h-3.5 w-3.5 text-[#1557a0]" />
-              Subway
-              <ArrowUpRight className="h-3 w-3 opacity-60" />
-            </a>
-          </nav>
-        </div>
-      </header>
-
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
-        <section className="grid gap-8 border-b border-[#bfd0e6] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+        <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div className="space-y-3">
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1557a0]">
+            <div className="text-[13px] font-semibold text-[var(--c-accent)]">
               NYC Curbside &amp; Filming Blueprint
             </div>
-            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[#102541] sm:text-5xl">
+            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
               <span className="line-mask">
                 <span className="reveal-item">Avoid filming tows</span>
               </span>
@@ -127,33 +96,34 @@ export default function Home() {
                 <span className="reveal-item">&amp; street closures.</span>
               </span>
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-[#53657d]">
+            <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
               Check NYC film-shoot parking holds, DOT street construction closures, and Alternate
               Side Parking status before leaving your car.
             </p>
           </div>
 
           <div className="space-y-3">
+            <ToolDrawing className="mb-6 hidden lg:block" />
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 checkBlock(query);
               }}
-              className="flex items-center gap-2 border border-[#bfd0e6] bg-white p-1.5"
+              className="nn-field"
             >
-              <Search className="ml-2.5 h-4 w-4 shrink-0 text-[#53657d]" />
+              <Search className="ml-2.5 h-4 w-4 shrink-0 text-[var(--c-muted)]" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Where did you park? (e.g. 725 Bergen St)..."
-                className="w-full bg-transparent py-2 text-sm text-[#102541] placeholder-[#6f8299] outline-none"
+                className="w-full bg-transparent py-2 text-sm text-[var(--c-ink)] placeholder-[var(--c-subtle)] outline-none"
               />
               <button
                 type="submit"
                 disabled={loading}
                 data-magnetic="0.28"
-                className="shrink-0 bg-[#1557a0] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:opacity-90 disabled:opacity-60"
+                className="rounded-md shrink-0 nn-key px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Scan"}
               </button>
@@ -166,7 +136,7 @@ export default function Home() {
                     key={p}
                     type="button"
                     onClick={() => checkBlock(p)}
-                    className="border border-[#bfd0e6] bg-white px-2.5 py-1 text-xs font-medium text-[#53657d] hover:bg-[#d7e5f7]"
+                    className="rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] px-2.5 py-1 text-xs font-medium text-[var(--c-muted)] hover:bg-[var(--c-surface-2)]"
                   >
                     {p.replace(", Brooklyn, NY", " · BK").replace(", New York, NY", "")}
                   </button>
@@ -176,7 +146,7 @@ export default function Home() {
                 href="https://portal.311.nyc.gov/article/?kanumber=KA-01011"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#1557a0] hover:underline"
+                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--c-accent)] hover:underline"
               >
                 <Calendar className="h-3.5 w-3.5" />
                 NYC311 ASP
@@ -187,7 +157,7 @@ export default function Home() {
         </section>
 
         {error && (
-          <div className="mt-6 border border-rose-400 bg-rose-50 p-4 text-sm text-rose-800">
+          <div className="rounded-xl mt-6 border border-[var(--c-bad)] bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
             {error}
           </div>
         )}
@@ -195,7 +165,7 @@ export default function Home() {
         {report && (report.feedsOk?.filming === false || report.feedsOk?.closures === false) && (
           <div
             role="status"
-            className="mt-6 border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+            className="rounded-xl mt-6 border border-[var(--c-warn)] bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
           >
             Some city data didn&apos;t load (
             {[report.feedsOk?.filming === false && "filming permits", report.feedsOk?.closures === false && "DOT closures"]
@@ -213,35 +183,35 @@ export default function Home() {
               const hasClosures = !closuresDown && report.closures.length > 0;
               const hasFilming = !filmingDown && report.filming.length > 0;
               const badge = hasClosures
-                ? { text: "STREET CLOSURES ACTIVE", bg: "#fef2f2", fg: "#b91c1c", border: "#fecaca" }
+                ? { text: "Street closures active", bg: "var(--c-bad-soft)", fg: "var(--c-bad)", border: "var(--c-bad)" }
                 : hasFilming
-                ? { text: "FILMING PERMITS NEARBY", bg: "#fffbeb", fg: "#b45309", border: "#fde68a" }
+                ? { text: "Filming permits nearby", bg: "var(--c-warn-soft)", fg: "var(--c-warn)", border: "var(--c-warn)" }
                 : filmingDown || closuresDown
-                ? { text: "SOME DATA UNAVAILABLE", bg: "#f1f5f9", fg: "#53657d", border: "#cbd5e1" }
-                : { text: "LOOKS CLEAR ON THIS BLOCK", bg: "#ecfdf5", fg: "#047857", border: "#a7f3d0" };
+                ? { text: "Some data unavailable", bg: "var(--c-surface-2)", fg: "var(--c-muted)", border: "var(--c-border)" }
+                : { text: "Looks clear on this block", bg: "var(--c-ok-soft)", fg: "var(--c-ok)", border: "var(--c-ok)" };
               return (
                 <div
-                  className="flex flex-wrap items-center justify-between gap-4 border p-5"
-                  style={{ borderColor: "#bfd0e6", background: "#ffffff" }}
+                  className="rounded-xl flex flex-wrap items-center justify-between gap-4 border p-5"
+                  style={{ borderColor: "var(--c-border)", background: "var(--c-surface)" }}
                 >
                   <div>
                     <span
-                      className="inline-block border px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-widest"
+                      className="rounded-lg inline-block border px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-widest"
                       style={{ background: badge.bg, color: badge.fg, borderColor: badge.border }}
                     >
                       {badge.text}
                     </span>
-                    <h2 className="dk-display mt-2 text-2xl font-semibold text-[#102541]">
+                    <h2 className="dk-display mt-2 text-2xl font-semibold text-[var(--c-ink)]">
                       {report.location.label}
                     </h2>
                   </div>
                   <div className="flex gap-6 font-mono text-xs">
                     <div>
-                      <div className="text-[10px] uppercase text-[#53657d]">Filming Holds</div>
+                      <div className="text-[13px] text-[var(--c-muted)]">Filming Holds</div>
                       <div className="text-xl font-bold tabular-nums">{filmingDown ? "n/a" : report.filming.length}</div>
                     </div>
                     <div>
-                      <div className="text-[10px] uppercase text-[#53657d]">DOT Closures</div>
+                      <div className="text-[13px] text-[var(--c-muted)]">DOT Closures</div>
                       <div className="text-xl font-bold tabular-nums">{closuresDown ? "n/a" : report.closures.length}</div>
                     </div>
                   </div>
@@ -250,40 +220,40 @@ export default function Home() {
             })()}
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <div className="border border-[#bfd0e6] bg-white divide-y divide-[#bfd0e6]">
-                <div className="flex items-center gap-2 bg-[#d7e5f7]/60 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#102541]">
-                  <Clapperboard className="h-3.5 w-3.5 text-[#1557a0]" /> Filming No-Parking Permits
+              <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)]">
+                <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[13px] font-semibold text-[var(--c-ink)]">
+                  <Clapperboard className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Filming No-Parking Permits
                 </div>
                 {report.feedsOk?.filming === false ? (
-                  <div className="p-5 text-xs text-[#53657d]">Filming permits unavailable right now.</div>
+                  <div className="p-5 text-xs text-[var(--c-muted)]">Filming permits unavailable right now.</div>
                 ) : report.filming.length === 0 ? (
-                  <div className="p-5 text-xs text-[#53657d]">
+                  <div className="p-5 text-xs text-[var(--c-muted)]">
                     No recent filming parking holds matched in {report.location.zip}.
                   </div>
                 ) : (
                   report.filming.map((f) => (
                     <div key={f.id} className="p-4 space-y-1 text-xs">
                       <div className="flex justify-between gap-2 font-semibold">
-                        <span className="text-[#1557a0]">{f.category}</span>
-                        <span className="font-mono text-[11px] text-[#53657d]">
+                        <span className="text-[var(--c-accent)]">{f.category}</span>
+                        <span className="font-mono text-[11px] text-[var(--c-muted)]">
                           {f.start} → {f.end}
                         </span>
                       </div>
-                      <p className="text-[#102541]">{f.parkingHeld}</p>
+                      <p className="text-[var(--c-ink)]">{f.parkingHeld}</p>
                     </div>
                   ))
                 )}
               </div>
 
-              <div className="border border-[#bfd0e6] bg-white divide-y divide-[#bfd0e6]">
-                <div className="flex items-center gap-2 bg-[#d7e5f7]/60 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#102541]">
-                  <Construction className="h-3.5 w-3.5 text-[#1557a0]" /> DOT Closures on{" "}
+              <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)]">
+                <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[13px] font-semibold text-[var(--c-ink)]">
+                  <Construction className="h-3.5 w-3.5 text-[var(--c-accent)]" /> DOT Closures on{" "}
                   {report.location.street}
                 </div>
                 {report.feedsOk?.closures === false ? (
-                  <div className="p-5 text-xs text-[#53657d]">DOT closures unavailable right now.</div>
+                  <div className="p-5 text-xs text-[var(--c-muted)]">DOT closures unavailable right now.</div>
                 ) : report.closures.length === 0 ? (
-                  <div className="p-5 text-xs text-[#53657d]">
+                  <div className="p-5 text-xs text-[var(--c-muted)]">
                     No DOT street closures returned for {report.location.street}.
                   </div>
                 ) : (
@@ -293,11 +263,11 @@ export default function Home() {
                         <span>
                           {c.street} {c.between ? `(${c.between})` : ""}
                         </span>
-                        <span className="font-mono text-[11px] text-[#53657d]">
+                        <span className="font-mono text-[11px] text-[var(--c-muted)]">
                           {c.start} → {c.end}
                         </span>
                       </div>
-                      <p className="text-[#53657d]">{c.purpose}</p>
+                      <p className="text-[var(--c-muted)]">{c.purpose}</p>
                     </div>
                   ))
                 )}
@@ -306,13 +276,13 @@ export default function Home() {
           </section>
         )}
 
-        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[#bfd0e6] pt-6 text-xs text-[#53657d]">
-          <span>Built by Drevic — Need a custom web app or site?</span>
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--c-border)] pt-6 text-xs text-[var(--c-muted)]">
+          <span>Built by Drevic. Need a custom web app or site?</span>
           <a
             href="https://drevic.com?ref=parkwatch"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-[#1557a0] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[var(--c-accent)] hover:underline"
           >
             drevic.com
             <ArrowUpRight className="h-3.5 w-3.5" />
