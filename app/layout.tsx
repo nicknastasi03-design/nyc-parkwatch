@@ -12,9 +12,18 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://nycnow.app"),
   title: "ParkWatch NYC — Filming No-Parking, Street Closures & ASP",
   description:
     "Check NYC filming no-parking permits, DOT street closures, and Alternate Side Parking status before leaving your car on the block.",
+  // This app also answers on its own domains. nycnow.app is the address search engines should index.
+  alternates: { canonical: "https://nycnow.app/park" },
+  openGraph: {
+    type: "website",
+    siteName: "NYC Now",
+    url: "https://nycnow.app/park",
+    locale: "en_US",
+  },
 };
 
 export default function RootLayout({
