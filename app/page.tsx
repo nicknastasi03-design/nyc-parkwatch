@@ -85,7 +85,7 @@ export default function Home() {
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
         <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div className="space-y-3">
-            <div className="text-[13px] font-semibold text-[var(--c-accent)]">
+            <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
               NYC Curbside &amp; Filming Blueprint
             </div>
             <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
@@ -123,7 +123,7 @@ export default function Home() {
                 type="submit"
                 disabled={loading}
                 data-magnetic="0.28"
-                className="rounded-md shrink-0 nn-key px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                className="rounded-md shrink-0 nn-key px-4 py-2 text-[0.8125rem] font-semibold text-[var(--c-surface)] hover:opacity-90 disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Scan"}
               </button>
@@ -146,7 +146,7 @@ export default function Home() {
                 href="https://portal.311.nyc.gov/article/?kanumber=KA-01011"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--c-accent)] hover:underline"
+                className="inline-flex items-center gap-1 font-mono text-[0.6875rem] font-semibold text-[var(--c-accent)] hover:underline"
               >
                 <Calendar className="h-3.5 w-3.5" />
                 NYC311 ASP
@@ -196,7 +196,7 @@ export default function Home() {
                 >
                   <div>
                     <span
-                      className="rounded-lg inline-block border px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-widest"
+                      className="rounded-lg inline-block border px-2.5 py-0.5 font-mono text-[0.625rem] font-bold tracking-widest"
                       style={{ background: badge.bg, color: badge.fg, borderColor: badge.border }}
                     >
                       {badge.text}
@@ -207,11 +207,11 @@ export default function Home() {
                   </div>
                   <div className="flex gap-6 font-mono text-xs">
                     <div>
-                      <div className="text-[13px] text-[var(--c-muted)]">Filming Holds</div>
+                      <div className="text-[0.8125rem] text-[var(--c-muted)]">Filming Holds</div>
                       <div className="text-xl font-bold tabular-nums">{filmingDown ? "n/a" : report.filming.length}</div>
                     </div>
                     <div>
-                      <div className="text-[13px] text-[var(--c-muted)]">DOT Closures</div>
+                      <div className="text-[0.8125rem] text-[var(--c-muted)]">DOT Closures</div>
                       <div className="text-xl font-bold tabular-nums">{closuresDown ? "n/a" : report.closures.length}</div>
                     </div>
                   </div>
@@ -221,7 +221,7 @@ export default function Home() {
 
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)]">
-                <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[13px] font-semibold text-[var(--c-ink)]">
+                <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
                   <Clapperboard className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Filming No-Parking Permits
                 </div>
                 {report.feedsOk?.filming === false ? (
@@ -235,7 +235,7 @@ export default function Home() {
                     <div key={f.id} className="p-4 space-y-1 text-xs">
                       <div className="flex justify-between gap-2 font-semibold">
                         <span className="text-[var(--c-accent)]">{f.category}</span>
-                        <span className="font-mono text-[11px] text-[var(--c-muted)]">
+                        <span className="font-mono text-[0.6875rem] text-[var(--c-muted)]">
                           {f.start} → {f.end}
                         </span>
                       </div>
@@ -246,7 +246,7 @@ export default function Home() {
               </div>
 
               <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)]">
-                <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[13px] font-semibold text-[var(--c-ink)]">
+                <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
                   <Construction className="h-3.5 w-3.5 text-[var(--c-accent)]" /> DOT Closures on{" "}
                   {report.location.street}
                 </div>
@@ -263,7 +263,7 @@ export default function Home() {
                         <span>
                           {c.street} {c.between ? `(${c.between})` : ""}
                         </span>
-                        <span className="font-mono text-[11px] text-[var(--c-muted)]">
+                        <span className="font-mono text-[0.6875rem] text-[var(--c-muted)]">
                           {c.start} → {c.end}
                         </span>
                       </div>
