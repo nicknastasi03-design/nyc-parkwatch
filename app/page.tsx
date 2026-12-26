@@ -3,7 +3,7 @@
 import { BASE } from "@/lib/base";
 import { useEffect, useRef, useState } from "react";
 import MotionShell from "@/components/MotionShell";
-import ToolDrawing from "@/components/ToolDrawing";
+import ToolModel, { ToolLcd } from "@/components/ToolModel";
 import {
   ArrowUpRight,
   Calendar,
@@ -83,7 +83,7 @@ export default function Home() {
     <div className="min-h-screen overflow-x-hidden">
       <MotionShell />
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
-        <section className="grid gap-8 border-b border-[var(--c-border)] pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+        <section className="nn-hero">
           <div className="space-y-3">
             <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
               NYC Curbside &amp; Filming Blueprint
@@ -102,8 +102,10 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="space-y-3">
-            <ToolDrawing className="mb-6 hidden lg:block" />
+          <ToolModel slug="park" />
+          <div className="nn-deck">
+            <ToolLcd label={report?.location.label} value={report && report.feedsOk?.filming !== false && report.feedsOk?.closures !== false ? report.filming.length + report.closures.length : undefined} note={report ? "filming holds and street closures found" : "Enter where you parked"} busy={loading} />
+            <div className="nn-ctl">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -136,7 +138,7 @@ export default function Home() {
                     key={p}
                     type="button"
                     onClick={() => checkBlock(p)}
-                    className="rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] px-2.5 py-1 text-xs font-medium text-[var(--c-muted)] hover:bg-[var(--c-surface-2)]"
+                    className="nn-k"
                   >
                     {p.replace(", Brooklyn, NY", " · BK").replace(", New York, NY", "")}
                   </button>
@@ -153,11 +155,12 @@ export default function Home() {
                 <ExternalLink className="h-3 w-3" />
               </a>
             </div>
+            </div>
           </div>
         </section>
 
         {error && (
-          <div className="rounded-xl mt-6 border border-[var(--c-bad)] bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
+          <div className="nn-note mt-6 bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
             {error}
           </div>
         )}
@@ -165,7 +168,7 @@ export default function Home() {
         {report && (report.feedsOk?.filming === false || report.feedsOk?.closures === false) && (
           <div
             role="status"
-            className="rounded-xl mt-6 border border-[var(--c-warn)] bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
+            className="nn-note mt-6 bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
           >
             Some city data didn&apos;t load (
             {[report.feedsOk?.filming === false && "filming permits", report.feedsOk?.closures === false && "DOT closures"]
@@ -191,8 +194,7 @@ export default function Home() {
                 : { text: "Looks clear on this block", bg: "var(--c-ok-soft)", fg: "var(--c-ok)", border: "var(--c-ok)" };
               return (
                 <div
-                  className="rounded-xl flex flex-wrap items-center justify-between gap-4 border p-5"
-                  style={{ borderColor: "var(--c-border)", background: "var(--c-surface)" }}
+                  className="nn-sheet is-lead flex flex-wrap items-center justify-between gap-4"
                 >
                   <div>
                     <span
@@ -220,7 +222,7 @@ export default function Home() {
             })()}
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)]">
+              <div className="nn-sheet divide-y divide-[var(--c-border)]">
                 <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
                   <Clapperboard className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Filming No-Parking Permits
                 </div>
@@ -245,7 +247,7 @@ export default function Home() {
                 )}
               </div>
 
-              <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] divide-y divide-[var(--c-border)]">
+              <div className="nn-sheet divide-y divide-[var(--c-border)]">
                 <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
                   <Construction className="h-3.5 w-3.5 text-[var(--c-accent)]" /> DOT Closures on{" "}
                   {report.location.street}
