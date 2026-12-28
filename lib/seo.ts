@@ -3,12 +3,16 @@ export const SITE = {
   slug: "park",
   name: "ParkWatch NYC",
   url: "https://nycnow.app/park",
-  title: "NYC Street Closures & Film Shoot Parking Check | NYC Now",
+  title: "NYC Street Closures Today & Film Shoot Parking | NYC Now",
   description: "Before you leave the car, check an NYC address for street closures, film shoots holding parking, and alternate side rules. Free, no sign-up.",
   tagline: "Checks a New York City block for film-shoot parking holds and street closures.",
 };
 
 export const FAQ: Array<{ q: string; a: string }> = [
+  {
+    "q": "Why is my street closed today?",
+    "a": "Usually for construction, a film shoot or an event. Type your address to see the construction closures on it, and any film permits the city has published. Parades, street fairs and block parties are listed in Crowd, also part of NYC Now. Emergencies such as a fire or a water main break aren't on any of these lists, so call 311 for those."
+  },
   {
     "q": "How do I find street closures near me in NYC?",
     "a": "Type an address. ParkWatch lists the construction closures the Department of Transportation has permitted on that street, with the blocks and dates, and draws them on a map."
@@ -32,6 +36,11 @@ export const FAQ: Array<{ q: string; a: string }> = [
 ];
 
 export const RELATED: Array<{ slug: string; name: string; what: string }> = [
+  {
+    "slug": "crowd",
+    "name": "Crowd",
+    "what": "parades, street fairs and event closures today"
+  },
   {
     "slug": "today",
     "name": "Today in NYC",
