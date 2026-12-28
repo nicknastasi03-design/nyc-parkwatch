@@ -1,7 +1,8 @@
 "use client";
 
 import { BASE } from "@/lib/base";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import CityMap, { type MapPlace } from "@/components/CityMap";
 import MotionShell from "@/components/MotionShell";
 import ToolModel, { ToolLcd } from "@/components/ToolModel";
 import {
@@ -15,7 +16,7 @@ import {
 } from "lucide-react";
 
 interface ParkReport {
-  location: { label: string; borough: string; zip: string; street: string };
+  location: { label: string; borough: string; zip: string; street: string; at?: [number, number] | null };
   filming: {
     id: string;
     category: string;
@@ -30,13 +31,17 @@ interface ParkReport {
     purpose: string;
     start: string;
     end: string;
+    line?: number[][][];
   }[];
+  filmStaleSince?: string | null;
   feedsOk?: { filming: boolean; closures: boolean };
 }
 
+const NO_PLACES: MapPlace[] = [];
+
 const PRESETS = [
   "725 Bergen St, Brooklyn, NY",
-  "600 Washington Ave, Brooklyn, NY",
+  "620 Washington Ave, Brooklyn, NY",
   "240 Flatbush Ave, Brooklyn, NY",
   "145 E 16th St, New York, NY",
 ];
@@ -47,6 +52,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ParkReport | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const closedLines = useMemo(() => (report?.closures ?? []).flatMap((c) => c.line ?? []), [report]);
 
   async function checkBlock(addr: string) {
     const clean = addr.trim();
@@ -104,7 +110,7 @@ export default function Home() {
 
           <ToolModel slug="park" />
           <div className="nn-deck">
-            <ToolLcd label={report?.location.label} value={report && report.feedsOk?.filming !== false && report.feedsOk?.closures !== false ? report.filming.length + report.closures.length : undefined} note={report ? "filming holds and street closures found" : "Enter where you parked"} busy={loading} />
+            <ToolLcd label={report?.location.label} value={report && report.feedsOk?.closures !== false && (report.feedsOk?.filming !== false || report.filmStaleSince) ? report.filming.length + report.closures.length : undefined} note={report ? (report.feedsOk?.closures === false ? "Some city records did not load" : report.filmStaleSince ? "street work closures. Filming list is out of date" : "filming holds and street closures found") : "Enter where you parked"} busy={loading} />
             <div className="nn-ctl">
             <form
               onSubmit={(e) => {
@@ -165,13 +171,13 @@ export default function Home() {
           </div>
         )}
 
-        {report && (report.feedsOk?.filming === false || report.feedsOk?.closures === false) && (
+        {report && ((report.feedsOk?.filming === false && !report.filmStaleSince) || report.feedsOk?.closures === false) && (
           <div
             role="status"
             className="nn-note mt-6 bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
           >
             Some city data didn&apos;t load (
-            {[report.feedsOk?.filming === false && "filming permits", report.feedsOk?.closures === false && "DOT closures"]
+            {[report.feedsOk?.filming === false && !report.filmStaleSince && "filming permits", report.feedsOk?.closures === false && "DOT closures"]
               .filter(Boolean)
               .join(", ")}
             ). Try again in a minute.
@@ -227,10 +233,14 @@ export default function Home() {
                   <Clapperboard className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Filming No-Parking Permits
                 </div>
                 {report.feedsOk?.filming === false ? (
-                  <div className="p-5 text-xs text-[var(--c-muted)]">Filming permits unavailable right now.</div>
+                  <div className="p-5 text-xs text-[var(--c-muted)]">
+                    {report.filmStaleSince
+                      ? `The city hasn't added a filming permit to its public list since ${new Date(report.filmStaleSince + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}, so we can't tell you about shoots right now. Look for paper "No Parking" signs on your block.`
+                      : "Filming permits unavailable right now."}
+                  </div>
                 ) : report.filming.length === 0 ? (
                   <div className="p-5 text-xs text-[var(--c-muted)]">
-                    No recent filming parking holds matched in {report.location.zip}.
+                    No filming holds now or coming up in {report.location.zip}.
                   </div>
                 ) : (
                   report.filming.map((f) => (
@@ -256,10 +266,19 @@ export default function Home() {
                   <div className="p-5 text-xs text-[var(--c-muted)]">DOT closures unavailable right now.</div>
                 ) : report.closures.length === 0 ? (
                   <div className="p-5 text-xs text-[var(--c-muted)]">
-                    No DOT street closures returned for {report.location.street}.
+                    No street work closures now or coming up on {report.location.street}.
                   </div>
                 ) : (
-                  report.closures.map((c) => (
+                  <>
+                  {closedLines.length > 0 && report.location.at && (
+                    <div className="py-4">
+                      <CityMap base="/park" label={`Map of closures on ${report.location.street}`} me={report.location.at} places={NO_PLACES} lines={closedLines} miles={0.35} plain />
+                      <p className="mt-2 text-xs text-[var(--c-muted)]">
+                        Red blocks have a closure now or coming up. The white dot is your address. Closures farther along the street show when you zoom out.
+                      </p>
+                    </div>
+                  )}
+                  {report.closures.map((c) => (
                     <div key={c.id} className="p-4 space-y-1 text-xs">
                       <div className="flex justify-between gap-2 font-semibold">
                         <span>
@@ -271,7 +290,8 @@ export default function Home() {
                       </div>
                       <p className="text-[var(--c-muted)]">{c.purpose}</p>
                     </div>
-                  ))
+                  ))}
+                  </>
                 )}
               </div>
             </div>
