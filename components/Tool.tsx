@@ -93,25 +93,26 @@ export default function Tool({ children }: { children?: ReactNode }) {
         <section className="nn-hero">
           <div className="space-y-3">
             <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
-              NYC Curbside &amp; Filming Blueprint
+              NYC curbside check
             </div>
             <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
               <span className="line-mask">
-                <span className="reveal-item">Avoid filming tows</span>
+                <span className="reveal-item">Temporary no parking signs?</span>
               </span>{" "}
               <span className="line-mask">
-                <span className="reveal-item">&amp; street closures.</span>
+                <span className="reveal-item">Check your street.</span>
               </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
-              Check NYC film-shoot parking holds, DOT street construction closures, and Alternate
-              Side Parking status before leaving your car.
+              They are often for a film shoot, road work or a city project. Read the sign for the
+              dates and who posted it, and call 311 if it does not say. Type an address to see full
+              construction closures on that street.
             </p>
           </div>
 
           <ToolModel slug="park" />
           <div className="nn-deck">
-            <ToolLcd label={report?.location.label} value={report && report.feedsOk?.closures !== false && (report.feedsOk?.filming !== false || report.filmStaleSince) ? report.filming.length + report.closures.length : undefined} note={report ? (report.feedsOk?.closures === false ? "Some city records did not load" : report.filmStaleSince ? "street work closures. Filming list is out of date" : "filming holds and street closures found") : "Enter where you parked"} busy={loading} />
+            <ToolLcd label={report?.location.label} value={report && report.feedsOk?.closures !== false && (report.feedsOk?.filming !== false || report.filmStaleSince) ? report.filming.length + report.closures.length : undefined} note={report ? (report.feedsOk?.closures === false ? "Some city records did not load" : report.filmStaleSince ? "street work closures. Filming list is out of date" : "film permits and street closures listed") : "Enter where you parked"} busy={loading} />
             <div className="nn-ctl">
             <form
               onSubmit={(e) => {
@@ -193,12 +194,12 @@ export default function Tool({ children }: { children?: ReactNode }) {
               const hasClosures = !closuresDown && report.closures.length > 0;
               const hasFilming = !filmingDown && report.filming.length > 0;
               const badge = hasClosures
-                ? { text: "Street closures active", bg: "var(--c-bad-soft)", fg: "var(--c-bad)", border: "var(--c-bad)" }
+                ? { text: "Closures listed on this street", bg: "var(--c-bad-soft)", fg: "var(--c-bad)", border: "var(--c-bad)" }
                 : hasFilming
                 ? { text: "Filming permits nearby", bg: "var(--c-warn-soft)", fg: "var(--c-warn)", border: "var(--c-warn)" }
                 : filmingDown || closuresDown
                 ? { text: "Some data unavailable", bg: "var(--c-surface-2)", fg: "var(--c-muted)", border: "var(--c-border)" }
-                : { text: "Looks clear on this block", bg: "var(--c-ok-soft)", fg: "var(--c-ok)", border: "var(--c-ok)" };
+                : { text: "Nothing listed for this street", bg: "var(--c-ok-soft)", fg: "var(--c-ok)", border: "var(--c-ok)" };
               return (
                 <div
                   className="nn-sheet is-lead flex flex-wrap items-center justify-between gap-4"
