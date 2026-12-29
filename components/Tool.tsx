@@ -75,6 +75,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
       setReport(json as ParkReport);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
+      setReport(null); // never leave the last address's results under an error
       setError(e instanceof Error ? e.message : "Failed to load parking alerts");
     } finally {
       if (abortRef.current === controller) setLoading(false);
