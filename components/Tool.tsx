@@ -1,6 +1,7 @@
 "use client";
 
 import { BASE } from "@/lib/base";
+import { steadyFetch } from "@/lib/load";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import CityMap, { type MapPlace } from "@/components/CityMap";
 import GetHelp from "@/components/GetHelp";
@@ -66,7 +67,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${BASE}/api/parkwatch?address=${encodeURIComponent(clean)}`, {
+      const res = await steadyFetch(`${BASE}/api/parkwatch?address=${encodeURIComponent(clean)}`, {
         signal: controller.signal,
       });
       const json = await res.json();
