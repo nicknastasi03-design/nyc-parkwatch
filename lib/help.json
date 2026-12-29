@@ -1,0 +1,180 @@
+{
+ "checked": "December 28, 2026",
+ "note": "General information, not legal advice. NYC Now isn't affiliated with these offices and groups, and each one decides who it can help. Rules, fees and hours change, so confirm before you go.",
+ "situations": [
+  {
+   "id": "gone",
+   "label": "My car is gone",
+   "steps": [
+    "find-tow",
+    "precinct",
+    "film-office"
+   ],
+   "more": [
+    "nypd-pound",
+    "stolen"
+   ]
+  },
+  {
+   "id": "ticket",
+   "label": "I got a ticket",
+   "steps": [
+    "dispute",
+    "opsa"
+   ],
+   "more": [
+    "plan-standard"
+   ]
+  },
+  {
+   "id": "sign",
+   "label": "Bad sign or meter",
+   "steps": [
+    "bad-sign",
+    "bad-meter"
+   ],
+   "more": []
+  },
+  {
+   "id": "garage",
+   "label": "Garage or lot",
+   "steps": [
+    "garage",
+    "tow-rules"
+   ],
+   "more": [
+    "small-claims"
+   ]
+  }
+ ],
+ "resources": {
+  "find-tow": {
+   "name": "Look up a towed car",
+   "by": "NYC Department of Finance",
+   "who": "Anyone whose car isn't where they left it",
+   "what": "Search the city's tow records by plate. A new tow can take up to two hours to show. If nothing appears by then, call the precinct where you parked.",
+   "cost": "Free",
+   "phone": "311",
+   "alt": "212-639-9675 outside NYC",
+   "url": "https://www.nyc.gov/assets/finance/jump/find_towed_vehicle.html",
+   "link": "Search tow records"
+  },
+  "precinct": {
+   "name": "Find your precinct",
+   "by": "NYPD",
+   "who": "Anyone checking a tow, a moved car or a theft report",
+   "what": "Look up the precinct that covers the block where you parked, then call its desk.",
+   "cost": "Free",
+   "url": "https://www.nyc.gov/site/nypd/bureaus/patrol/find-your-precinct.page",
+   "link": "Find a precinct"
+  },
+  "film-office": {
+   "name": "Ask the film office",
+   "by": "Mayor's Office of Media and Entertainment",
+   "who": "Cars moved for a film or TV shoot",
+   "what": "Call 311 first to find where the car went. The film office handles problems with a production.",
+   "cost": "Free",
+   "phone": "212-489-6710",
+   "hours": "Mon to Fri, 9 AM to 5 PM",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-01461",
+   "link": "Film production complaints"
+  },
+  "nypd-pound": {
+   "name": "Get it back from an NYPD pound",
+   "by": "NYPD",
+   "who": "Cars NYPD towed for a parking violation",
+   "what": "Bring your registration, valid license and insurance card. If you owe $101 or more in ticket judgments, that has to be cleared first.",
+   "cost": "$185 tow ($370 heavy duty), plus $20 a night",
+   "when": "Go quickly. The city says a car left past 72 hours can be auctioned as soon as 10 days after the tow.",
+   "url": "https://www.nyc.gov/site/nypd/services/vehicles-property/towed-vehicles.page",
+   "link": "What to bring and where"
+  },
+  "stolen": {
+   "name": "Report the car stolen",
+   "by": "NYPD",
+   "who": "The car's owner, once a tow or move is ruled out",
+   "what": "Call 911. You have to be the owner to report it. Tell your insurer once you have the report.",
+   "cost": "Free",
+   "phone": "911",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-01632",
+   "link": "Stolen vehicle page"
+  },
+  "dispute": {
+   "name": "Dispute the ticket",
+   "by": "NYC Department of Finance",
+   "who": "Anyone with a parking or camera ticket they think is wrong",
+   "what": "Ask for a hearing online, by mail or in person. A judge reviews your statement and photos.",
+   "cost": "Free",
+   "when": "Within 30 days of the ticket to avoid late penalties.",
+   "url": "https://www.nyc.gov/site/finance/vehicles/dispute-web.page",
+   "link": "Dispute online"
+  },
+  "opsa": {
+   "name": "Parking Summons Advocate",
+   "by": "NYC Department of Finance",
+   "who": "Drivers without a lawyer or broker who are stuck, or who lost a hearing and want to appeal",
+   "what": "City staff look into your ticket problem and explain your options. They don't give legal advice, and your deadlines keep running while they help.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://www.nyc.gov/site/finance/vehicles/opsa.page",
+   "link": "Contact the advocate"
+  },
+  "plan-standard": {
+   "name": "Standard payment plan",
+   "by": "NYC Department of Finance",
+   "who": "Ticket judgments you can't pay at once, on a car that isn't booted or towed",
+   "what": "Spread the debt over up to 12 months. Dispute any ticket you disagree with before the plan starts.",
+   "cost": "25% down if you owe more than $1,000, otherwise 50%. Interest keeps adding up.",
+   "url": "https://www.nyc.gov/site/finance/vehicles/services-payment-plans.page",
+   "link": "See the plans"
+  },
+  "bad-sign": {
+   "name": "Report a missing or wrong sign",
+   "by": "NYC Department of Transportation",
+   "who": "Drivers who found a parking sign gone, blocked or wrong",
+   "what": "Report it to 311. Take photos of the sign and the block in case you need to dispute a ticket.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-01063",
+   "link": "Report a sign"
+  },
+  "bad-meter": {
+   "name": "Report a broken meter",
+   "by": "NYC Department of Transportation",
+   "who": "Drivers who couldn't pay",
+   "what": "Report the 7-digit number on the meter.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-01240",
+   "link": "Report a meter"
+  },
+  "garage": {
+   "name": "Report a garage or lot",
+   "by": "NYC Consumer and Worker Protection",
+   "who": "Drivers with a complaint about a paid garage or parking lot",
+   "what": "File through 311 and keep your ticket and receipt. Leave an email or address, or you won't hear back.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-02177",
+   "link": "Garage complaints"
+  },
+  "tow-rules": {
+   "name": "Know what a private tow can cost",
+   "by": "NYC 311",
+   "who": "Cars towed from a private lot",
+   "what": "The company can charge up to $125 for the tow and first three days of storage, then $15 a day. If you get there while it's being hooked up, the drop fee is $62.50. They must take at least two major credit cards.",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-02149",
+   "link": "Tow company rules"
+  },
+  "small-claims": {
+   "name": "Small Claims Court",
+   "by": "New York State Courts",
+   "who": "People owed up to $10,000 by a company, landlord or driver",
+   "what": "Sue without a lawyer. File at the clerk's office in a borough where you or the other side lives. Hearings are usually at 6:30 PM.",
+   "cost": "$15 for claims up to $1,000, $20 above that",
+   "url": "https://www.nycourts.gov/new-york-city-small-claims-court/starting-case-nyc-small-claims-court",
+   "link": "How to start a case"
+  }
+ }
+}
