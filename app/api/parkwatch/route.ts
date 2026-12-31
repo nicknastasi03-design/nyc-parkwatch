@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { pickAddress, NO_ADDRESS } from "@/lib/address";
+import { pickAddress, outsideNyc, NO_ADDRESS, OUTSIDE_NYC } from "@/lib/address";
 
 export const maxDuration = 30;
 
@@ -39,6 +39,10 @@ async function fetchJson<T>(url: string): Promise<T> {
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
   const address = sp.get("address")?.trim() || "725 Bergen St, Brooklyn, NY";
+
+  if (outsideNyc(address)) {
+    return NextResponse.json({ error: OUTSIDE_NYC }, { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
 
   let borough = "Brooklyn";
   let zip = "11238";
@@ -125,7 +129,7 @@ export async function GET(request: NextRequest) {
           id: c.uniqueid || `dot-${i}`,
           street: squash(c.onstreetname || street),
           between: [c.fromstreetname, c.tostreetname].filter(Boolean).join(" → "),
-          purpose: c.purpose || "Street Work / Closure",
+          purpose: c.purpose || "Street work / closure",
           start: (c.work_start_date || "").slice(0, 10),
           end: (c.work_end_date || "").slice(0, 10),
           line: c.the_geom?.coordinates ?? [],

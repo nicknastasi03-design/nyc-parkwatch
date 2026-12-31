@@ -59,8 +59,13 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
   async function checkBlock(addr: string) {
     const clean = addr.trim();
-    if (!clean) return;
     abortRef.current?.abort();
+    if (!clean) {
+      setReport(null);
+      setLoading(false);
+      setError("Type a building number and street, like 725 Bergen St, Brooklyn.");
+      return;
+    }
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -97,7 +102,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
     ? loading
       ? { value: "--", note: "Checking city records" }
       : error
-      ? { value: "--", note: "That check did not work" }
+      ? { value: "--", note: "See the message below" }
       : { value: "Which street?", note: "Type an address to check it" }
     : closuresOff
     ? { value: "--", note: "Some city records did not load" }
@@ -240,12 +245,12 @@ export default function Tool({ children }: { children?: ReactNode }) {
                   <div className="flex gap-6 font-mono text-xs">
                     {!filmingDown && (
                       <div>
-                        <div className="text-[0.8125rem] text-[var(--c-muted)]">Filming Holds</div>
+                        <div className="text-[0.8125rem] text-[var(--c-muted)]">Filming holds</div>
                         <div className="text-xl font-bold tabular-nums">{report.filming.length}</div>
                       </div>
                     )}
                     <div>
-                      <div className="text-[0.8125rem] text-[var(--c-muted)]">DOT Closures</div>
+                      <div className="text-[0.8125rem] text-[var(--c-muted)]">DOT closures</div>
                       <div className="text-xl font-bold tabular-nums">{closuresDown ? "n/a" : report.closures.length}</div>
                     </div>
                   </div>
@@ -256,7 +261,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="nn-sheet divide-y divide-[var(--c-border)]">
                 <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
-                  <Clapperboard className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Filming No-Parking Permits
+                  <Clapperboard className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Filming no-parking permits
                 </div>
                 {report.feedsOk?.filming === false ? (
                   <div className="p-5 text-xs text-[var(--c-muted)]">
@@ -285,7 +290,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
               <div className="nn-sheet divide-y divide-[var(--c-border)]">
                 <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
-                  <Construction className="h-3.5 w-3.5 text-[var(--c-accent)]" /> DOT Closures on{" "}
+                  <Construction className="h-3.5 w-3.5 text-[var(--c-accent)]" /> DOT closures on{" "}
                   {nice(report.location.street)}
                 </div>
                 {report.feedsOk?.closures === false ? (
