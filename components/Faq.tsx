@@ -71,7 +71,7 @@ const SIGNS = [
   },
 ];
 
-const link = "font-semibold text-[var(--c-accent)] hover:underline";
+const link = "font-semibold underline underline-offset-4";
 
 /** Server-rendered questions, related tools and structured data, shown above the footer. */
 export default function Faq(): ReactNode {
@@ -81,30 +81,31 @@ export default function Faq(): ReactNode {
         <h2 id="signs-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
           Whose sign is it?
         </h2>
-        <div className="nn-sheet mt-4 overflow-x-auto">
-          <table className="w-full text-left text-sm">
+        <div className="nn-sheet mt-4">
+          {/* one row per sign; on a phone the three columns stack, each with its own heading */}
+          <table className="nn-stack w-full text-left text-[0.9375rem] leading-relaxed">
             <thead>
-              <tr className="border-b border-[var(--c-border)]">
-                <th scope="col" className="py-2 pr-3">Sign or notice</th>
-                <th scope="col" className="py-2 pr-3">How much notice</th>
-                <th scope="col" className="py-2">Who to ask</th>
+              <tr>
+                <th scope="col" className="sm:w-[34%]">Sign or notice</th>
+                <th scope="col">How much notice</th>
+                <th scope="col" className="sm:w-[24%]">Who to ask</th>
               </tr>
             </thead>
             <tbody>
               {SIGNS.map((r) => (
-                <tr key={r.sign} className="border-b border-[var(--c-border)] align-top">
-                  <th scope="row" className="py-3 pr-3 font-semibold">{r.sign}</th>
-                  <td className="py-3 pr-3 text-[var(--c-muted)]">
+                <tr key={r.sign}>
+                  <th scope="row">{r.sign}</th>
+                  <td data-label="How much notice">
                     {r.notice}{" "}
                     <a href={r.url} target="_blank" rel="noreferrer" className={link}>{r.source}</a>
                   </td>
-                  <td className="py-3 text-[var(--c-muted)]">{r.ask}</td>
+                  <td data-label="Who to ask">{r.ask}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="mt-3 space-y-2 text-sm leading-relaxed text-[var(--c-muted)]">
+        <div className="mt-4 max-w-3xl space-y-3 text-[0.9375rem] leading-relaxed text-[var(--c-muted)]">
           <p>
             Rules checked December 29, 2026, for these four cases only. ParkWatch does not show the signs. It also
             cannot show current film shoots: as of that date, the city&apos;s public{" "}
@@ -130,14 +131,14 @@ export default function Faq(): ReactNode {
         </h2>
         <div className="nn-sheet mt-4 divide-y divide-[var(--c-border)]">
           {FAQ.map((f) => (
-            <details key={f.q} className="group px-4 py-3 sm:px-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
-                <h3 className="text-base">{f.q}</h3>
-                <span aria-hidden="true" className="text-[var(--c-muted)] transition-transform group-open:rotate-45">
+            <details key={f.q} className="group py-2">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+                <h3 className="text-[1.1875rem] leading-tight">{f.q}</h3>
+                <span aria-hidden="true" className="text-2xl leading-none text-[var(--c-muted)] transition-transform group-open:rotate-45">
                   +
                 </span>
               </summary>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--c-muted)]">{f.a}</p>
+              <p className="max-w-3xl pb-3 text-[0.9375rem] leading-relaxed text-[var(--c-muted)]">{f.a}</p>
             </details>
           ))}
         </div>
@@ -146,13 +147,13 @@ export default function Faq(): ReactNode {
         <h2 id="related-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
           Related tools
         </h2>
-        <ul className="mt-3 space-y-2 text-sm text-[var(--c-muted)]">
+        <ul className="mt-3 sm:grid sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4">
           {RELATED.map((r) => (
-            <li key={r.slug}>
-              <a href={`https://nycnow.app/${r.slug}`} className="inline-block py-1 font-semibold text-[var(--c-accent)] hover:underline">
+            <li key={r.slug} className="border-t border-[var(--c-border)] py-2 leading-relaxed text-[var(--c-muted)]">
+              <a href={`https://nycnow.app/${r.slug}`} className="flex min-h-11 items-center text-[1.25rem] font-extrabold [font-stretch:82%]">
                 {r.name}
               </a>
-              : {r.what}
+              {r.what}
             </li>
           ))}
         </ul>

@@ -8,15 +8,7 @@ import GetHelp from "@/components/GetHelp";
 import MotionShell from "@/components/MotionShell";
 import ToolModel, { ToolLcd } from "@/components/ToolModel";
 import { nice, niceAddress } from "@/lib/names";
-import {
-  ArrowUpRight,
-  Calendar,
-  Clapperboard,
-  Construction,
-  ExternalLink,
-  Loader2,
-  Search,
-} from "lucide-react";
+import { ArrowUpRight, CircleAlert, CircleCheck, CircleHelp, ExternalLink } from "lucide-react";
 
 interface ParkReport {
   location: { label: string; borough: string; zip: string; street: string; at?: [number, number] | null };
@@ -48,6 +40,15 @@ const PRESETS = [
   "240 Flatbush Ave, Brooklyn, NY",
   "145 E 16th St, New York, NY",
 ];
+
+// "2026-12-05" or "2026-12-05 07:00" from the city lists, written the way a person would say it.
+function fmtWhen(v: string) {
+  const [day, time] = v.split(" ");
+  const d = new Date(`${day}T${time || "12:00"}`);
+  if (Number.isNaN(d.getTime())) return v;
+  const date = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return time ? `${date}, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : date;
+}
 
 export default function Tool({ children }: { children?: ReactNode }) {
   const [query, setQuery] = useState("");
@@ -98,14 +99,14 @@ export default function Tool({ children }: { children?: ReactNode }) {
   // The big display. A lookup that failed must never read as zero, and missing film data is left out of the count.
   const filmingOff = report?.feedsOk?.filming === false;
   const closuresOff = report?.feedsOk?.closures === false;
-  const reading = !report
-    ? loading
-      ? { value: "--", note: "Checking city records" }
-      : error
-      ? { value: "--", note: "See the message below" }
-      : { value: "Which street?", note: "Type an address to check it" }
+  const reading = loading
+    ? { value: "Checking", note: "Checking city records" }
+    : error
+    ? { value: query.trim() ? "No answer." : "Which street?", note: error }
+    : !report
+    ? { value: "Which street?", note: "Type an address to check it" }
     : closuresOff
-    ? { value: "--", note: "Some city records did not load" }
+    ? { value: "Not available", note: "Some city records did not load" }
     : filmingOff
     ? {
         value: report.closures.length,
@@ -113,24 +114,24 @@ export default function Tool({ children }: { children?: ReactNode }) {
       }
     : { value: report.filming.length + report.closures.length, note: "film permits and street closures listed" };
 
+  const hasClosures = !!report && !closuresOff && report.closures.length > 0;
+  const hasFilming = !!report && !filmingOff && report.filming.length > 0;
+  const status = hasClosures
+    ? { text: "Closures listed on this street", color: "var(--c-bad)", Icon: CircleAlert }
+    : hasFilming
+    ? { text: "Filming permits nearby", color: "var(--c-warn)", Icon: CircleAlert }
+    : filmingOff || closuresOff
+    ? { text: "Some data unavailable", color: "var(--c-muted)", Icon: CircleHelp }
+    : { text: "Nothing listed for this street", color: "var(--c-ok)", Icon: CircleCheck };
+
   return (
-    <div className="min-h-screen overflow-x-hidden">
+    <div className="min-h-screen">
       <MotionShell />
-      <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
+      <main className="mx-auto max-w-5xl px-4 pb-24 sm:px-6">
         <section className="nn-hero">
-          <div className="space-y-3">
-            <div className="text-[0.8125rem] font-semibold text-[var(--c-accent)]">
-              NYC curbside check
-            </div>
-            <h1 data-reveal-text className="dk-display text-4xl font-semibold text-[var(--c-ink)] sm:text-5xl">
-              <span className="line-mask">
-                <span className="reveal-item">Temporary no parking signs?</span>
-              </span>{" "}
-              <span className="line-mask">
-                <span className="reveal-item">Check your street.</span>
-              </span>
-            </h1>
-            <p className="max-w-xl text-base leading-relaxed text-[var(--c-muted)]">
+          <div>
+            <h1>Temporary no parking signs? Check your street.</h1>
+            <p>
               They are often for a film shoot, road work or a city project. Read the sign for the
               dates and who posted it, and call 311 if it does not say. Type an address to see full
               construction closures on that street.
@@ -139,43 +140,50 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
           <ToolModel slug="park" />
           <div className="nn-deck">
-            <ToolLcd label={report ? niceAddress(report.location.label) : undefined} value={reading.value} note={reading.note} busy={loading} />
+            <ToolLcd
+              label={report && !loading && !error ? niceAddress(report.location.label) : undefined}
+              value={reading.value}
+              note={reading.note}
+              busy={loading}
+            />
             <div className="nn-ctl">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                checkBlock(query);
-              }}
-              className="nn-field"
-            >
-              <Search className="ml-2.5 h-4 w-4 shrink-0 text-[var(--c-muted)]" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Where did you park? (e.g. 725 Bergen St)..."
-                className="w-full bg-transparent py-2 text-sm text-[var(--c-ink)] placeholder-[var(--c-subtle)] outline-none"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                data-magnetic="0.28"
-                className="rounded-md shrink-0 nn-key px-4 py-2 text-[0.8125rem] font-semibold text-[var(--c-surface)] hover:opacity-90 disabled:opacity-60"
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  checkBlock(query);
+                }}
+                className="nn-field"
               >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Scan"}
-              </button>
-            </form>
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Where did you park?"
+                  aria-label="Building number and street where you parked"
+                  autoComplete="street-address"
+                  enterKeyHint="search"
+                />
+                <button type="submit" disabled={loading} className="nn-key">
+                  Scan
+                </button>
+              </form>
+              <p role="alert" className="sr-only">{error}</p>
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1.5">
+              {report && ((report.feedsOk?.filming === false && !report.filmStaleSince) || closuresOff) && (
+                <p role="status" className="nn-note">
+                  Some city data didn&apos;t load (
+                  {[report.feedsOk?.filming === false && !report.filmStaleSince && "filming permits", closuresOff && "DOT closures"]
+                    .filter(Boolean)
+                    .join(", ")}
+                  ). Try again in a minute.
+                </p>
+              )}
+
+              <p className="nn-label">Or try one of these</p>
+              <div className="nn-keys is-list pk-examples" role="group" aria-label="Example addresses">
                 {PRESETS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => checkBlock(p)}
-                    className="nn-k"
-                  >
-                    {p.replace(", Brooklyn, NY", " · BK").replace(", New York, NY", "")}
+                  <button key={p} type="button" onClick={() => checkBlock(p)} aria-pressed={query === p} className="nn-k">
+                    {p.replace(", Brooklyn, NY", ", Brooklyn").replace(", New York, NY", ", Manhattan")}
                   </button>
                 ))}
               </div>
@@ -183,145 +191,100 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 href="https://portal.311.nyc.gov/article/?kanumber=KA-01011"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[0.6875rem] font-semibold text-[var(--c-accent)] hover:underline"
+                className="inline-flex min-h-11 items-center gap-2 justify-self-start"
               >
-                <Calendar className="h-3.5 w-3.5" />
-                NYC311 ASP
-                <ExternalLink className="h-3 w-3" />
+                Alternate side parking rules on NYC311
+                <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
-            </div>
             </div>
           </div>
         </section>
 
-        {error && (
-          <div className="nn-note mt-6 bg-[var(--c-bad-soft)] p-4 text-sm text-[var(--c-bad)]">
-            {error}
-          </div>
-        )}
-
-        {report && ((report.feedsOk?.filming === false && !report.filmStaleSince) || report.feedsOk?.closures === false) && (
-          <div
-            role="status"
-            className="nn-note mt-6 bg-[var(--c-warn-soft)] p-4 text-sm text-[var(--c-warn)]"
-          >
-            Some city data didn&apos;t load (
-            {[report.feedsOk?.filming === false && !report.filmStaleSince && "filming permits", report.feedsOk?.closures === false && "DOT closures"]
-              .filter(Boolean)
-              .join(", ")}
-            ). Try again in a minute.
-          </div>
-        )}
-
         {report && (
-          <section aria-live="polite" aria-busy={loading} className="mt-10 space-y-6">
-            {(() => {
-              const filmingDown = report.feedsOk?.filming === false;
-              const closuresDown = report.feedsOk?.closures === false;
-              const hasClosures = !closuresDown && report.closures.length > 0;
-              const hasFilming = !filmingDown && report.filming.length > 0;
-              const badge = hasClosures
-                ? { text: "Closures listed on this street", bg: "var(--c-bad-soft)", fg: "var(--c-bad)", border: "var(--c-bad)" }
-                : hasFilming
-                ? { text: "Filming permits nearby", bg: "var(--c-warn-soft)", fg: "var(--c-warn)", border: "var(--c-warn)" }
-                : filmingDown || closuresDown
-                ? { text: "Some data unavailable", bg: "var(--c-surface-2)", fg: "var(--c-muted)", border: "var(--c-border)" }
-                : { text: "Nothing listed for this street", bg: "var(--c-ok-soft)", fg: "var(--c-ok)", border: "var(--c-ok)" };
-              return (
-                <div
-                  className="nn-sheet is-lead flex flex-wrap items-center justify-between gap-4"
-                >
-                  <div>
-                    <span
-                      className="rounded-lg inline-block border px-2.5 py-0.5 font-mono text-[0.625rem] font-bold tracking-widest"
-                      style={{ background: badge.bg, color: badge.fg, borderColor: badge.border }}
-                    >
-                      {badge.text}
-                    </span>
-                    <h2 className="dk-display mt-2 text-2xl font-semibold text-[var(--c-ink)]">
-                      {niceAddress(report.location.label)}
-                    </h2>
+          <section aria-live="polite" aria-busy={loading} className="space-y-10">
+            <div className="nn-sheet is-lead">
+              <h2 className="dk-display text-[2rem]">{niceAddress(report.location.label)}</h2>
+              <p className="mt-2 flex items-start gap-2 text-[1.0625rem] font-bold" style={{ color: status.color }}>
+                <status.Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                {status.text}
+              </p>
+              <dl className="mt-4 grid grid-cols-2 gap-x-5">
+                {[
+                  ["Filming holds", filmingOff ? "n/a" : report.filming.length],
+                  ["DOT closures", closuresOff ? "n/a" : report.closures.length],
+                ].map(([k, v]) => (
+                  <div key={k} className="border-t border-[var(--c-border)] py-3">
+                    <dt className="text-[0.875rem] text-[var(--c-muted)]">{k}</dt>
+                    <dd className="text-[2.5rem] font-extrabold leading-none tabular-nums [font-stretch:80%]">{v}</dd>
                   </div>
-                  <div className="flex gap-6 font-mono text-xs">
-                    {!filmingDown && (
-                      <div>
-                        <div className="text-[0.8125rem] text-[var(--c-muted)]">Filming holds</div>
-                        <div className="text-xl font-bold tabular-nums">{report.filming.length}</div>
-                      </div>
-                    )}
-                    <div>
-                      <div className="text-[0.8125rem] text-[var(--c-muted)]">DOT closures</div>
-                      <div className="text-xl font-bold tabular-nums">{closuresDown ? "n/a" : report.closures.length}</div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
+                ))}
+              </dl>
+            </div>
 
-            <div className="grid gap-6 lg:grid-cols-2">
-              <div className="nn-sheet divide-y divide-[var(--c-border)]">
-                <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
-                  <Clapperboard className="h-3.5 w-3.5 text-[var(--c-accent)]" /> Filming no-parking permits
-                </div>
-                {report.feedsOk?.filming === false ? (
-                  <div className="p-5 text-xs text-[var(--c-muted)]">
+            <div className="grid gap-10 lg:grid-cols-2 lg:gap-12">
+              <div className="nn-sheet">
+                <h3 className="text-[1.5rem] leading-tight">Filming no-parking permits</h3>
+                {filmingOff ? (
+                  <p className="mt-2 leading-relaxed">
                     {report.filmStaleSince
                       ? `The city hasn't added a filming permit to its public list since ${new Date(report.filmStaleSince + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}, so we can't tell you about shoots right now. Look for paper "No Parking" signs on your block.`
                       : "Filming permits unavailable right now."}
-                  </div>
+                  </p>
                 ) : report.filming.length === 0 ? (
-                  <div className="p-5 text-xs text-[var(--c-muted)]">
-                    No filming holds now or coming up in {report.location.zip}.
-                  </div>
+                  <p className="mt-2 leading-relaxed">No filming holds now or coming up in {report.location.zip}.</p>
                 ) : (
-                  report.filming.map((f) => (
-                    <div key={f.id} className="p-4 space-y-1 text-xs">
-                      <div className="flex justify-between gap-2 font-semibold">
-                        <span className="text-[var(--c-accent)]">{f.category}</span>
-                        <span className="font-mono text-[0.6875rem] text-[var(--c-muted)]">
-                          {f.start} → {f.end}
-                        </span>
-                      </div>
-                      <p className="text-[var(--c-ink)]">{nice(f.parkingHeld)}</p>
-                    </div>
-                  ))
+                  <ul className="mt-3">
+                    {report.filming.map((f) => (
+                      <li key={f.id} className="border-t border-[var(--c-border)] py-3">
+                        <p className="font-extrabold">{f.category}</p>
+                        <p className="text-[0.875rem] tabular-nums text-[var(--c-muted)]">
+                          {fmtWhen(f.start)} to {fmtWhen(f.end)}
+                        </p>
+                        <p className="mt-1 text-[0.9375rem] leading-relaxed">{nice(f.parkingHeld)}</p>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
 
-              <div className="nn-sheet divide-y divide-[var(--c-border)]">
-                <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
-                  <Construction className="h-3.5 w-3.5 text-[var(--c-accent)]" /> DOT closures on{" "}
-                  {nice(report.location.street)}
-                </div>
-                {report.feedsOk?.closures === false ? (
-                  <div className="p-5 text-xs text-[var(--c-muted)]">DOT closures unavailable right now.</div>
+              <div className="nn-sheet">
+                <h3 className="text-[1.5rem] leading-tight">DOT closures on {nice(report.location.street)}</h3>
+                {closuresOff ? (
+                  <p className="mt-2 leading-relaxed">DOT closures unavailable right now.</p>
                 ) : report.closures.length === 0 ? (
-                  <div className="p-5 text-xs text-[var(--c-muted)]">
+                  <p className="mt-2 leading-relaxed">
                     No street work closures now or coming up on {nice(report.location.street)}.
-                  </div>
+                  </p>
                 ) : (
                   <>
-                  {closedLines.length > 0 && report.location.at && (
-                    <div className="py-4">
-                      <CityMap base="/park" label={`Map of closures on ${nice(report.location.street)}`} me={report.location.at} places={NO_PLACES} lines={closedLines} miles={0.35} plain />
-                      <p className="mt-2 text-xs text-[var(--c-muted)]">
-                        Red blocks have a closure now or coming up. The white dot is your address. Closures farther along the street show when you zoom out.
-                      </p>
-                    </div>
-                  )}
-                  {report.closures.map((c) => (
-                    <div key={c.id} className="p-4 space-y-1 text-xs">
-                      <div className="flex justify-between gap-2 font-semibold">
-                        <span>
-                          {nice(c.street)} {c.between ? `(${nice(c.between)})` : ""}
-                        </span>
-                        <span className="font-mono text-[0.6875rem] text-[var(--c-muted)]">
-                          {c.start} → {c.end}
-                        </span>
+                    {closedLines.length > 0 && report.location.at && (
+                      <div className="py-4">
+                        <CityMap base="/park" label={`Map of closures on ${nice(report.location.street)}`} me={report.location.at} places={NO_PLACES} lines={closedLines} miles={0.35} plain />
+                        <p className="mt-2 text-[0.875rem] text-[var(--c-muted)]">
+                          Red blocks have a closure now or coming up. The ringed dot is your address. Closures farther along the street show when you zoom out.
+                        </p>
                       </div>
-                      <p className="text-[var(--c-muted)]">{c.purpose}</p>
-                    </div>
-                  ))}
+                    )}
+                    <ul className="mt-3">
+                      {report.closures.map((c) => (
+                        <li key={c.id} className="border-t border-[var(--c-border)] py-3">
+                          <p className="font-extrabold">
+                            {nice(c.street)}
+                            {c.between && (
+                              <span className="font-medium">
+                                {" "}from {c.between.split(" → ").map((x) => nice(x)).join(" to ")}
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-[0.875rem] tabular-nums text-[var(--c-muted)]">
+                            {fmtWhen(c.start)} to {fmtWhen(c.end)}
+                          </p>
+                          <p className="mt-1 text-[0.9375rem] leading-relaxed">
+                            {c.purpose.replace(/(?<![a-z])(d\.d\.c\.|ddc|dot|dep|mta)(?![a-z])/gi, (x) => x.toUpperCase())}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
                   </>
                 )}
               </div>
@@ -333,17 +296,16 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
         {children}
 
-
-        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--c-border)] pt-6 text-xs text-[var(--c-muted)]">
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[var(--c-border)] pt-4 text-[0.875rem] text-[var(--c-muted)]">
           <span>Built by Drevic. Need a custom web app or site?</span>
           <a
             href="https://drevic.com?ref=parkwatch"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-[var(--c-accent)] hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 font-bold text-[var(--c-ink)] underline underline-offset-4"
           >
             drevic.com
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </footer>
       </main>
