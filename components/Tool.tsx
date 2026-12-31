@@ -7,6 +7,7 @@ import CityMap, { type MapPlace } from "@/components/CityMap";
 import GetHelp from "@/components/GetHelp";
 import MotionShell from "@/components/MotionShell";
 import ToolModel, { ToolLcd } from "@/components/ToolModel";
+import { nice, niceAddress } from "@/lib/names";
 import {
   ArrowUpRight,
   Calendar,
@@ -49,7 +50,7 @@ const PRESETS = [
 ];
 
 export default function Tool({ children }: { children?: ReactNode }) {
-  const [query, setQuery] = useState("725 Bergen St, Brooklyn, NY");
+  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ParkReport | null>(null);
@@ -84,9 +85,28 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
   useEffect(() => {
     const addr = new URLSearchParams(window.location.search).get("address");
-    const t = setTimeout(() => checkBlock(addr || "725 Bergen St, Brooklyn, NY"), 0);
+    if (!addr) return; // a fresh visit starts empty; nothing is looked up until asked
+    const t = setTimeout(() => checkBlock(addr), 0);
     return () => clearTimeout(t);
   }, []);
+
+  // The big display. A lookup that failed must never read as zero, and missing film data is left out of the count.
+  const filmingOff = report?.feedsOk?.filming === false;
+  const closuresOff = report?.feedsOk?.closures === false;
+  const reading = !report
+    ? loading
+      ? { value: "--", note: "Checking city records" }
+      : error
+      ? { value: "--", note: "That check did not work" }
+      : { value: "Which street?", note: "Type an address to check it" }
+    : closuresOff
+    ? { value: "--", note: "Some city records did not load" }
+    : filmingOff
+    ? {
+        value: report.closures.length,
+        note: `street ${report.closures.length === 1 ? "closure" : "closures"} here. Film permits not available.`,
+      }
+    : { value: report.filming.length + report.closures.length, note: "film permits and street closures listed" };
 
   return (
     <div className="min-h-screen overflow-x-hidden">
@@ -114,7 +134,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
           <ToolModel slug="park" />
           <div className="nn-deck">
-            <ToolLcd label={report?.location.label} value={report && report.feedsOk?.closures !== false && (report.feedsOk?.filming !== false || report.filmStaleSince) ? report.filming.length + report.closures.length : undefined} note={report ? (report.feedsOk?.closures === false ? "Some city records did not load" : report.filmStaleSince ? "street work closures. Filming list is out of date" : "film permits and street closures listed") : "Enter where you parked"} busy={loading} />
+            <ToolLcd label={report ? niceAddress(report.location.label) : undefined} value={reading.value} note={reading.note} busy={loading} />
             <div className="nn-ctl">
             <form
               onSubmit={(e) => {
@@ -214,14 +234,16 @@ export default function Tool({ children }: { children?: ReactNode }) {
                       {badge.text}
                     </span>
                     <h2 className="dk-display mt-2 text-2xl font-semibold text-[var(--c-ink)]">
-                      {report.location.label}
+                      {niceAddress(report.location.label)}
                     </h2>
                   </div>
                   <div className="flex gap-6 font-mono text-xs">
-                    <div>
-                      <div className="text-[0.8125rem] text-[var(--c-muted)]">Filming Holds</div>
-                      <div className="text-xl font-bold tabular-nums">{filmingDown ? "n/a" : report.filming.length}</div>
-                    </div>
+                    {!filmingDown && (
+                      <div>
+                        <div className="text-[0.8125rem] text-[var(--c-muted)]">Filming Holds</div>
+                        <div className="text-xl font-bold tabular-nums">{report.filming.length}</div>
+                      </div>
+                    )}
                     <div>
                       <div className="text-[0.8125rem] text-[var(--c-muted)]">DOT Closures</div>
                       <div className="text-xl font-bold tabular-nums">{closuresDown ? "n/a" : report.closures.length}</div>
@@ -255,7 +277,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                           {f.start} → {f.end}
                         </span>
                       </div>
-                      <p className="text-[var(--c-ink)]">{f.parkingHeld}</p>
+                      <p className="text-[var(--c-ink)]">{nice(f.parkingHeld)}</p>
                     </div>
                   ))
                 )}
@@ -264,19 +286,19 @@ export default function Tool({ children }: { children?: ReactNode }) {
               <div className="nn-sheet divide-y divide-[var(--c-border)]">
                 <div className="rounded-md flex items-center gap-2 bg-[var(--c-surface-2)]/60 px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--c-ink)]">
                   <Construction className="h-3.5 w-3.5 text-[var(--c-accent)]" /> DOT Closures on{" "}
-                  {report.location.street}
+                  {nice(report.location.street)}
                 </div>
                 {report.feedsOk?.closures === false ? (
                   <div className="p-5 text-xs text-[var(--c-muted)]">DOT closures unavailable right now.</div>
                 ) : report.closures.length === 0 ? (
                   <div className="p-5 text-xs text-[var(--c-muted)]">
-                    No street work closures now or coming up on {report.location.street}.
+                    No street work closures now or coming up on {nice(report.location.street)}.
                   </div>
                 ) : (
                   <>
                   {closedLines.length > 0 && report.location.at && (
                     <div className="py-4">
-                      <CityMap base="/park" label={`Map of closures on ${report.location.street}`} me={report.location.at} places={NO_PLACES} lines={closedLines} miles={0.35} plain />
+                      <CityMap base="/park" label={`Map of closures on ${nice(report.location.street)}`} me={report.location.at} places={NO_PLACES} lines={closedLines} miles={0.35} plain />
                       <p className="mt-2 text-xs text-[var(--c-muted)]">
                         Red blocks have a closure now or coming up. The white dot is your address. Closures farther along the street show when you zoom out.
                       </p>
@@ -286,7 +308,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                     <div key={c.id} className="p-4 space-y-1 text-xs">
                       <div className="flex justify-between gap-2 font-semibold">
                         <span>
-                          {c.street} {c.between ? `(${c.between})` : ""}
+                          {nice(c.street)} {c.between ? `(${nice(c.between)})` : ""}
                         </span>
                         <span className="font-mono text-[0.6875rem] text-[var(--c-muted)]">
                           {c.start} → {c.end}
