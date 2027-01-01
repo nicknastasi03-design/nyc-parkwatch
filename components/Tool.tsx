@@ -145,6 +145,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
               value={reading.value}
               note={reading.note}
               busy={loading}
+              share={!report || error || closuresOff ? null : { slug: "park", title: niceAddress(report.location.label), big: reading.value, unit: filmingOff ? `street ${report.closures.length === 1 ? "closure" : "closures"} listed` : "film permits and street closures listed", notes: [filmingOff ? "Film permits aren't included: the city's list isn't available." : "", "Posted signs still count, even when nothing is listed here. Read them before you park."], q: `&address=${encodeURIComponent(report.location.label)}` }}
             />
             <div className="nn-ctl">
               <form
