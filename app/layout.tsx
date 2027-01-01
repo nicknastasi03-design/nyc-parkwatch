@@ -36,8 +36,8 @@ export default function RootLayout({
         <link rel="stylesheet" href="/park/motion.css?v=2" />
         {/* plain script, not next/script: the page-to-page move starts before first paint */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/park/motion.js?v=6" />
-        <script src="/park/share.js?v=2" defer />
+        <script src="/park/motion.js?v=8" />
+        <script src="/park/share.js?v=3" defer />
       </head>
       <body
         data-cat="driving"
